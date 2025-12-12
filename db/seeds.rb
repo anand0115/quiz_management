@@ -8,9 +8,19 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
-User.create!(
-  email: "admin@example.com",
-  password: "password",
-  role: "admin"
-)
+# Create admin user
+User.find_or_create_by!(email: "admin@example.com") do |user|
+  user.password = "password"
+  user.password_confirmation = "password"
+  user.role = "admin"
+end
+
+# Create regular user
+User.find_or_create_by!(email: "user@example.com") do |user|
+  user.password = "password"
+  user.password_confirmation = "password"
+  user.role = "user"
+end
+
+puts "✅ Users created successfully!"
 

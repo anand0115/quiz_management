@@ -1,26 +1,44 @@
 Rails.application.routes.draw do
-  devise_for :users
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # Health check endpoint
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # Root route - React app
+  root "pages#index"
+  
+  # API namespace
   namespace :api do
     namespace :v1 do
-      get "sessions/create"
-      get "sessions/destroy"
+      # Devise JWT login/logout
       devise_scope :user do
         post "login", to: "sessions#create"
         delete "logout", to: "sessions#destroy"
       end
+
+      # Admin-only routes
+      namespace :admin do
+        resources :quizzes do
+          resources :questions, only: [:create, :update, :destroy] do
+            resources :options, only: [:create, :update, :destroy]
+          end
+          post "assign", to: "quizzes#assign" # Assign quiz to users
+        end
+      end
+
+      # User routes
+      resources :quizzes, only: [:index, :show] do
+        post "attempts", to: "quiz_attempts#create"   # Start attempt
+      end
+
+      resources :quiz_attempts, only: [:show] do
+        post "finish", to: "quiz_attempts#finish"     # Submit attempt
+        post "answers", to: "answers#create"         # Save answers
+      end
     end
   end
 
+  devise_for :users,
+             controllers: { sessions: "users/sessions" }
+
+  # Catch-all route for React Router (keep this last)
+  match "*path", to: "pages#index", via: :all
 end
