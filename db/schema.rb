@@ -10,9 +10,64 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_12_082115) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_12_084414) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "attempt_answers", force: :cascade do |t|
+    t.text "answer"
+    t.datetime "created_at", null: false
+    t.boolean "is_correct"
+    t.bigint "question_id", null: false
+    t.bigint "quiz_attempt_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["question_id"], name: "index_attempt_answers_on_question_id"
+    t.index ["quiz_attempt_id"], name: "index_attempt_answers_on_quiz_attempt_id"
+  end
+
+  create_table "options", force: :cascade do |t|
+    t.string "content"
+    t.boolean "correct"
+    t.datetime "created_at", null: false
+    t.bigint "question_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["question_id"], name: "index_options_on_question_id"
+  end
+
+  create_table "questions", force: :cascade do |t|
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.string "question_type"
+    t.bigint "quiz_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["quiz_id"], name: "index_questions_on_quiz_id"
+  end
+
+  create_table "quiz_assignments", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "quiz_id", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["quiz_id"], name: "index_quiz_assignments_on_quiz_id"
+    t.index ["user_id"], name: "index_quiz_assignments_on_user_id"
+  end
+
+  create_table "quiz_attempts", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "quiz_id", null: false
+    t.integer "score"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["quiz_id"], name: "index_quiz_attempts_on_quiz_id"
+    t.index ["user_id"], name: "index_quiz_attempts_on_user_id"
+  end
+
+  create_table "quizzes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "title"
+    t.datetime "updated_at", null: false
+  end
 
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -28,4 +83,13 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_12_082115) do
     t.index ["jti"], name: "index_users_on_jti", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "attempt_answers", "questions"
+  add_foreign_key "attempt_answers", "quiz_attempts"
+  add_foreign_key "options", "questions"
+  add_foreign_key "questions", "quizzes"
+  add_foreign_key "quiz_assignments", "quizzes"
+  add_foreign_key "quiz_assignments", "users"
+  add_foreign_key "quiz_attempts", "quizzes"
+  add_foreign_key "quiz_attempts", "users"
 end
