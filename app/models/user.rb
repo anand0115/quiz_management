@@ -15,4 +15,8 @@ class User < ApplicationRecord
 
   has_many :quiz_attempts
 
+  def admin?
+    role == "admin"
+  end
+
 end

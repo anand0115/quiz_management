@@ -5,7 +5,9 @@ class Api::V1::Admin::QuizzesController < ApplicationController
   before_action :set_quiz, only: [:show, :update, :destroy, :assign]
 
   def index
-    quizzes = Quiz.all
+    quizzes = Quiz.all.includes(:questions).map do |quiz|
+      quiz.as_json.merge(questions_count: quiz.questions.count)
+    end
     render json: quizzes
   end
 

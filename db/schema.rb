@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_12_12_084414) do
+ActiveRecord::Schema[8.1].define(version: 2025_12_12_220001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -18,9 +18,11 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_12_084414) do
     t.text "answer"
     t.datetime "created_at", null: false
     t.boolean "is_correct"
+    t.bigint "option_id"
     t.bigint "question_id", null: false
     t.bigint "quiz_attempt_id", null: false
     t.datetime "updated_at", null: false
+    t.index ["option_id"], name: "index_attempt_answers_on_option_id"
     t.index ["question_id"], name: "index_attempt_answers_on_question_id"
     t.index ["quiz_attempt_id"], name: "index_attempt_answers_on_quiz_attempt_id"
   end
@@ -36,6 +38,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_12_084414) do
 
   create_table "questions", force: :cascade do |t|
     t.text "content"
+    t.string "correct_answer"
     t.datetime "created_at", null: false
     t.string "question_type"
     t.bigint "quiz_id", null: false
@@ -84,6 +87,7 @@ ActiveRecord::Schema[8.1].define(version: 2025_12_12_084414) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "attempt_answers", "options"
   add_foreign_key "attempt_answers", "questions"
   add_foreign_key "attempt_answers", "quiz_attempts"
   add_foreign_key "options", "questions"

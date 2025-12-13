@@ -4,7 +4,8 @@ class Api::V1::QuizAttemptsController < ApplicationController
   before_action :set_attempt, only: [:show, :finish]
 
   def create
-    quiz = current_user.assigned_quizzes.find(params[:quiz_id])
+    # Allow any authenticated user to attempt any quiz
+    quiz = Quiz.find(params[:quiz_id])
     attempt = QuizAttempt.create!(quiz: quiz, user: current_user)
     render json: attempt, status: :created
   end
@@ -14,18 +15,26 @@ class Api::V1::QuizAttemptsController < ApplicationController
   end
 
   def finish
-    # calculate score
+    # Calculate score based on correct answers
     score = 0
     @attempt.attempt_answers.each do |ans|
       score += 1 if ans.is_correct
     end
+    
+    total_questions = @attempt.quiz.questions.count
     @attempt.update(score: score)
-    render json: { score: score }
+    
+    render json: {
+      score: score,
+      total_score: total_questions,
+      attempt_answers: @attempt.attempt_answers.as_json(include: { question: { include: :options } })
+    }
   end
 
   private
 
   def set_attempt
-    @attempt = QuizAttempt.find(params[:id])
+    attempt_id = params[:id] || params[:quiz_attempt_id]
+    @attempt = QuizAttempt.find(attempt_id)
   end
 end

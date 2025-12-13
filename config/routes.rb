@@ -16,6 +16,7 @@ Rails.application.routes.draw do
 
       # Admin-only routes
       namespace :admin do
+        resources :users, only: [:index, :destroy]
         resources :quizzes do
           resources :questions, only: [:create, :update, :destroy] do
             resources :options, only: [:create, :update, :destroy]

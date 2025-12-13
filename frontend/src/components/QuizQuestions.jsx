@@ -12,6 +12,8 @@ export default function QuizQuestions({ quizId, onBack }) {
   const [questionType, setQuestionType] = useState('mcq');
   const [options, setOptions] = useState(['', '']);
   const [correctOptionIndex, setCorrectOptionIndex] = useState(0);
+  const [correctAnswer, setCorrectAnswer] = useState('true'); // For true/false questions
+  const [textCorrectAnswer, setTextCorrectAnswer] = useState(''); // For short answer questions
 
   useEffect(() => {
     fetchQuestions();
@@ -62,12 +64,18 @@ export default function QuizQuestions({ quizId, onBack }) {
       return;
     }
 
+    if (questionType === 'text' && !textCorrectAnswer.trim()) {
+      setError('Correct answer is required for short answer questions');
+      return;
+    }
+
     try {
       // Create question
       const questionResponse = await api.post(`/admin/quizzes/${quizId}/questions`, {
         question: {
           content,
-          question_type: questionType
+          question_type: questionType,
+          correct_answer: questionType === 'true_false' ? correctAnswer : (questionType === 'text' ? textCorrectAnswer : null)
         }
       });
 
@@ -85,10 +93,15 @@ export default function QuizQuestions({ quizId, onBack }) {
         }
       }
 
+      // For true/false, backend already creates options based on correct_answer
+      // No need to create options here
+
       // Reset form
       setContent('');
       setOptions(['', '']);
       setCorrectOptionIndex(0);
+      setCorrectAnswer('true');
+      setTextCorrectAnswer('');
       setShowForm(false);
 
       // Refresh questions
@@ -153,6 +166,38 @@ export default function QuizQuestions({ quizId, onBack }) {
               </select>
             </div>
 
+            {questionType === 'true_false' && (
+              <div className="options-section">
+                <h4>Options - Mark Correct Answer</h4>
+                <div className="option-input">
+                  <div className="option-fixed">True</div>
+                  <label>
+                    <input
+                      type="radio"
+                      name="correct_tf"
+                      value="true"
+                      checked={correctAnswer === 'true'}
+                      onChange={(e) => setCorrectAnswer(e.target.value)}
+                    />
+                    Correct
+                  </label>
+                </div>
+                <div className="option-input">
+                  <div className="option-fixed">False</div>
+                  <label>
+                    <input
+                      type="radio"
+                      name="correct_tf"
+                      value="false"
+                      checked={correctAnswer === 'false'}
+                      onChange={(e) => setCorrectAnswer(e.target.value)}
+                    />
+                    Correct
+                  </label>
+                </div>
+              </div>
+            )}
+
             {questionType === 'mcq' && (
               <div className="options-section">
                 <h4>Options</h4>
@@ -194,6 +239,24 @@ export default function QuizQuestions({ quizId, onBack }) {
               </div>
             )}
 
+            {questionType === 'text' && (
+              <div className="options-section">
+                <h4>Correct Answer</h4>
+                <div className="form-group">
+                  <input
+                    type="text"
+                    value={textCorrectAnswer}
+                    onChange={(e) => setTextCorrectAnswer(e.target.value)}
+                    placeholder="Enter the correct answer"
+                    style={{width: '100%'}}
+                  />
+                  <small style={{color: '#666', marginTop: '0.5rem', display: 'block'}}>
+                    This will be used to check if the user's answer is correct
+                  </small>
+                </div>
+              </div>
+            )}
+
             <button type="submit" className="btn-submit">Create Question</button>
           </form>
         </div>
@@ -208,9 +271,17 @@ export default function QuizQuestions({ quizId, onBack }) {
         ) : (
           questions.map((q, index) => (
             <div key={q.id} className="question-item">
-              <div className="question-content">
+              <div className="question-header">
                 <strong>{index + 1}. {q.content}</strong>
-                <p className="question-type">{q.question_type}</p>
+                <span className="question-type-badge">{q.question_type}</span>
+              </div>
+              
+              <div className="question-details">
+                {q.question_type === 'text' && q.correct_answer && (
+                  <div className="correct-answer-display">
+                    <strong>Correct Answer:</strong> {q.correct_answer}
+                  </div>
+                )}
                 
                 {q.options && q.options.length > 0 && (
                   <div className="question-options">
@@ -223,12 +294,15 @@ export default function QuizQuestions({ quizId, onBack }) {
                   </div>
                 )}
               </div>
-              <button
-                className="btn-delete-question"
-                onClick={() => handleDeleteQuestion(q.id)}
-              >
-                Delete
-              </button>
+              
+              <div className="question-actions">
+                <button
+                  className="btn-delete-question"
+                  onClick={() => handleDeleteQuestion(q.id)}
+                >
+                  Delete
+                </button>
+              </div>
             </div>
           ))
         )}
