@@ -1,7 +1,8 @@
 import axios from "axios";
 
+// Use relative URL to work with same origin in production
 const api = axios.create({
-  baseURL: "http://localhost:3000/api/v1",
+  baseURL: "/api/v1",
   headers: {
     "Cache-Control": "no-cache, no-store, must-revalidate",
     "Pragma": "no-cache",
