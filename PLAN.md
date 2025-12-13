@@ -19,8 +19,8 @@ This document outlines the assumptions, scope, and approach for building a Quiz 
 ### Business Assumptions
 
 1. **Two Roles Only**: System has exactly two roles - Admin and User (no hierarchical roles)
-2. **Quiz Assignment**: Quizzes must be explicitly assigned to users before they can take them
-3. **One Attempt Per Quiz**: Users can only take each quiz once (no retakes)
+2. **Open Quiz Access**: All quizzes are visible to all authenticated users (no assignment required)
+3. **Multiple Attempts Allowed**: Users can take quizzes multiple times
 4. **Immediate Scoring**: Scores are calculated immediately upon quiz submission
 5. **No Time Limits**: Quizzes do not have time limits (can be added as future enhancement)
 
@@ -70,7 +70,8 @@ This document outlines the assumptions, scope, and approach for building a Quiz 
 - [ ] User self-registration
 - [ ] Password reset functionality
 - [ ] Quiz time limits
-- [ ] Multiple attempts per quiz
+- [ ] Restrict to single attempt per quiz (optional)
+- [ ] Quiz assignment to specific users (optional)
 - [ ] Question randomization
 - [ ] Image/media in questions
 - [ ] Quiz categories/tags
