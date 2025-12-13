@@ -59,6 +59,9 @@ RUN yarn install --immutable
 # Copy application code
 COPY . .
 
+# Build the React frontend
+RUN cd frontend && npm install && npm run build:prod
+
 # Precompile bootsnap code for faster boot times.
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
 RUN bundle exec bootsnap precompile -j 1 app/ lib/

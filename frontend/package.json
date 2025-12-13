@@ -4,6 +4,7 @@
   "main": "index.js",
   "scripts": {
     "build": "esbuild src/index.jsx --bundle --outfile=../app/assets/builds/app.js --loader:.jsx=jsx --watch",
+    "build:prod": "esbuild src/index.jsx --bundle --outfile=../app/assets/builds/app.js --loader:.jsx=jsx --minify",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
